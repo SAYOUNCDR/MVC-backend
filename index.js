@@ -5,6 +5,8 @@ require("dotenv").config();
 const Student = require("./models/students");
 const Course = require("./models/courses");
 
+const studentsRoute = require("./routes/studentsRoute");
+
 const app = express();
 const PORT = process.env.PORT;
 
@@ -19,21 +21,10 @@ app.get("/", (req, res) => {
 });
 
 // get all users data
-app.get("/students", async (req, res) => {
-  const students = await Student.find();
-  res.json(students);
-});
+app.use("/", studentsRoute);
 
 // post user into db
-app.post("/students", async (req, res) => {
-  try {
-    const { name, age, major } = req.body;
-    const student = await Student.create({ name, age, major });
-    res.status(201).json({ message: "Student inserted", student });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+app.post("/", studentsRoute);
 
 //Courses route
 app.get("/courses", async (req, res) => {
