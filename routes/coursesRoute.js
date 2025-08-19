@@ -2,12 +2,12 @@ const express = require("express");
 const Course = require("../models/courses");
 const router = express.Router();
 
-router.get("/courses", async (req, res) => {
+router.get("/", async (req, res) => {
   const courses = await Course.find();
   res.status(200).json(courses);
 });
 
-router.post("/courses", async (req, res) => {
+router.post("/", async (req, res) => {
   try {
     const { title, description, credits } = req.body;
 

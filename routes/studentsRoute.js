@@ -2,12 +2,12 @@ const express = require("express");
 const Student = require("../models/students");
 const router = express.Router();
 
-router.get("/students", async (req, res) => {
+router.get("/", async (req, res) => {
   const students = await Student.find();
   res.json(students);
 });
 
-router.post("/students", async (req, res) => {
+router.post("/", async (req, res) => {
   try {
     const { name, age, major } = req.body;
     const student = await Student.create({ name, age, major });
