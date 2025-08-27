@@ -2,13 +2,9 @@ const express = require("express");
 const mongoose = require("mongoose");
 require("dotenv").config();
 
-const Student = require("./models/students");
-
-const localStrategy = require("passport-local").Strategy;
-
 const studentsRoute = require("./routes/studentsRoute");
 const coursesRoute = require("./routes/coursesRoute");
-const passport = require("passport");
+const passport = require("./auth");
 
 const app = express();
 const PORT = process.env.PORT;
@@ -27,36 +23,20 @@ const loggerFunction = (req, res, next) => {
 
 // app.use(loggerFunction); //This will apply the middleware to all the routes
 
+app.use(passport.initialize()); // initialise the passportjs middleware
+
+const localAuthMiddleWare = passport.authenticate("local", { session: false });
+
 //LoggerFunction midleware only appliedd to / i.e home route only
 app.get("/", loggerFunction, (req, res) => {
   res.send("Hey this is default route");
 });
 
-//Passportjs auth mmiddleware
-passport.use(
-  new localStrategy(async (username, password, done) => {
-    try {
-      const user = await Student.findOne({ username: username });
-      if (!user) {
-        return done(null, false, { message: "Incorrect username." });
-      }
-      const ispassword = user.password === password ? true : false;
-      if (ispassword) {
-        return done(null, user);
-      } else {
-        return done(null, false, { message: "Incorrect password." });
-      }
-    } catch (error) {
-      return done(error);
-    }
-  })
-);
-app.use(passport.initialize()); // initialise the passportjs middleware
+// Register route (open, no auth)
+app.use("/api/students", studentsRoute.registerRouter);
 
-const localAuthMiddleWare = passport.authenticate("local", { session: false });
-
-//Students route with passport middleware auth
-app.use("/api/students", localAuthMiddleWare ,studentsRoute);
+// Protected student routes
+app.use("/api/students", localAuthMiddleWare, studentsRoute.protectedRouter);
 
 //Courses route
 app.use("/api/courses", coursesRoute);
